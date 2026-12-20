@@ -153,6 +153,12 @@ function decideGhost(game, g) {
   const gx = g.x;
   const gy = g.y;
 
+  // Salida guiada: mientras salga, ignora su personalidad y va al objetivo.
+  if (g.exiting) {
+    g.dir = chooseDirToTarget(choices, gx, gy, GHOST_EXIT_TARGET.x, GHOST_EXIT_TARGET.y, false);
+    return;
+  }
+
   if (g.kind === "blinky") {
     g.dir = chooseDirToTarget(choices, gx, gy, px, py, false);
     return;
@@ -192,6 +198,8 @@ function moveGhost(game, g) {
   if (aligned(g.x) && aligned(g.y)) {
     g.x = Math.round(g.x);
     g.y = Math.round(g.y);
+    // Ya fuera del corral: vuelve a su comportamiento habitual.
+    if (g.exiting && g.y <= GHOST_EXIT_TARGET.y) g.exiting = false;
     decideGhost(game, g);
     if (!canMove(grid, g.x, g.y, g.dir, ghostActor(g))) return;
   }
