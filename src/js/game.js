@@ -43,6 +43,7 @@ function createGame() {
       dir: "up",
       speed: GHOST_SPEED,
       kind: g.kind,
+      exiting: true,
     })),
   };
 }
@@ -52,15 +53,21 @@ function aligned(v) {
 }
 
 // Una celda es muro para el actor dado?
-//   pacman: bloqueado por pared (1) y puerta (3)
-//   ghost:  bloqueado solo por pared (1)
+//   pacman / ghost:      bloqueados por pared (1) y puerta (3)
+//   ghostExiting:        bloqueado solo por pared (1)
 function isWall(grid, x, y, actor) {
   if (y < 0 || y >= grid.length) return true;
   if (x < 0 || x >= grid[0].length) return true;
   const v = grid[y][x];
   if (v === 1) return true;
-  if (v === 3 && actor === "pacman") return true;
+  if (v === 3 && actor !== "ghostExiting") return true;
   return false;
+}
+
+// Actor efectivo para consultar movimientos: solo un fantasma saliendo puede
+// cruzar la puerta del pen.
+function ghostActor(g) {
+  return g.exiting ? "ghostExiting" : "ghost";
 }
 
 // Puede el actor avanzar desde (x,y) en la direccion dir?
@@ -136,7 +143,8 @@ function decideGhost(game, g) {
   const grid = game.grid;
   const p = game.pacman;
 
-  const options = Object.keys(DIRS).filter((dir) => dir !== OPPOSITE[g.dir] && canMove(grid, g.x, g.y, dir, "ghost"));
+  const actor = ghostActor(g);
+  const options = Object.keys(DIRS).filter((dir) => dir !== OPPOSITE[g.dir] && canMove(grid, g.x, g.y, dir, actor));
   // Sin salida (callejon): permitir el giro de 180.
   const choices = options.length ? options : [OPPOSITE[g.dir]];
 
@@ -185,7 +193,7 @@ function moveGhost(game, g) {
     g.x = Math.round(g.x);
     g.y = Math.round(g.y);
     decideGhost(game, g);
-    if (!canMove(grid, g.x, g.y, g.dir, "ghost")) return;
+    if (!canMove(grid, g.x, g.y, g.dir, ghostActor(g))) return;
   }
 
   const d = DIRS[g.dir];
@@ -204,6 +212,7 @@ function resetPositions(game) {
     g.x = GHOST_STARTS[i].x;
     g.y = GHOST_STARTS[i].y;
     g.dir = "up";
+    g.exiting = true;
   });
 }
 
