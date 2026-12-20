@@ -1,6 +1,6 @@
 # SPEC 04 — Power pellets en las cuatro esquinas
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 03
 > **Fecha:** 2026-12-20
 > **Objetivo:** Colocar cuatro power pellets en las esquinas transitables del laberinto con tile propio, dibujo grande, 50 puntos y conteo para ganar, sin cambiar aún el comportamiento de los fantasmas.
