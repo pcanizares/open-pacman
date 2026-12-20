@@ -10,8 +10,9 @@ const DIRS = {
 };
 const OPPOSITE = { left: "right", right: "left", up: "down", down: "up" };
 
-const PACMAN_SPEED = 0.125; // 1/8 celda/frame -> alinea cada 8 frames
-const GHOST_SPEED = 0.1; // 1/10 celda/frame
+const PACMAN_SPEED = 1 / 12; // 1/12 celda/frame -> alinea cada 12 frames
+const GHOST_SPEED = 1 / 14; // 1/14 celda/frame -> alinea cada 14 frames
+const GHOST_EXIT_DELAY_FRAMES = 120; // ~2 s a 60 fps (bucle requestAnimationFrame)
 const GHOST_EXIT_TARGET = { x: 13, y: 11 }; // celda transitable sobre la puerta del pen
 
 // Crea una partida nueva. Copia MAZE (pristino) a game.grid para poder comer
