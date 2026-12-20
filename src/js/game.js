@@ -14,6 +14,8 @@ const PACMAN_SPEED = 1 / 12; // 1/12 celda/frame -> alinea cada 12 frames
 const GHOST_SPEED = 1 / 14; // 1/14 celda/frame -> alinea cada 14 frames
 const GHOST_EXIT_DELAY_FRAMES = 120; // ~2 s a 60 fps (bucle requestAnimationFrame)
 const GHOST_EXIT_TARGET = { x: 13, y: 11 }; // celda transitable sobre la puerta del pen
+const FRIGHTENED_DURATION_FRAMES = 600; // ~10 s a 60 fps
+const FRIGHTENED_GHOST_SCORE = 200;
 
 // Crea una partida nueva. Copia MAZE (pristino) a game.grid para poder comer
 // dots sin destruir el original, y reiniciar.
@@ -30,6 +32,7 @@ function createGame() {
     score: 0,
     lives: 3,
     dotsRemaining: dots,
+    frightenedTimer: 0,
     grid,
     pacman: {
       x: PACMAN_START.x,
@@ -238,6 +241,7 @@ function resetPositions(game) {
   p.y = PACMAN_START.y;
   p.dir = "left";
   p.nextDir = null;
+  game.frightenedTimer = 0;
   game.ghosts.forEach((g, i) => {
     g.x = GHOST_STARTS[i].x;
     g.y = GHOST_STARTS[i].y;
