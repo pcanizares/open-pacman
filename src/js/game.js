@@ -113,6 +113,9 @@ function movePacman(game) {
       grid[p.y][p.x] = 0;
       game.score += tile === 4 ? 50 : 10;
       game.dotsRemaining--;
+      if (tile === 4) {
+        game.frightenedTimer = FRIGHTENED_DURATION_FRAMES;
+      }
     }
     // Si no puede seguir, se detiene en la celda.
     if (!canMove(grid, p.x, p.y, p.dir, "pacman")) return;
