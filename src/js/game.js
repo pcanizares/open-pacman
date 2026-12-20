@@ -168,6 +168,12 @@ function decideGhost(game, g) {
     return;
   }
 
+  // Frightened: huida aleatoria en intersecciones, evitando reversa cuando hay opciones.
+  if (game.frightenedTimer > 0) {
+    g.dir = choices[Math.floor(Math.random() * choices.length)];
+    return;
+  }
+
   if (g.kind === "blinky") {
     g.dir = chooseDirToTarget(choices, gx, gy, px, py, false);
     return;
@@ -264,16 +270,28 @@ function update(game) {
   movePacman(game);
   game.ghosts.forEach((g) => moveGhost(game, g));
 
-  for (const g of game.ghosts) {
-    if (collides(game.pacman, g)) {
-      game.lives--;
-      if (game.lives <= 0) {
-        game.state = "lost";
-        return;
-      }
-      resetPositions(game);
-      break;
+  for (let i = 0; i < game.ghosts.length; i++) {
+    const g = game.ghosts[i];
+    if (!collides(game.pacman, g)) continue;
+
+    // Frightened: Pac-Man se come al fantasma y este vuelve al corral.
+    if (game.frightenedTimer > 0) {
+      game.score += FRIGHTENED_GHOST_SCORE;
+      g.x = GHOST_STARTS[i].x;
+      g.y = GHOST_STARTS[i].y;
+      g.dir = i % 2 === 0 ? "left" : "right";
+      g.exiting = false;
+      g.exitDelay = GHOST_EXIT_DELAY_FRAMES;
+      continue;
     }
+
+    game.lives--;
+    if (game.lives <= 0) {
+      game.state = "lost";
+      return;
+    }
+    resetPositions(game);
+    break;
   }
 
   if (game.dotsRemaining <= 0) game.state = "won";
