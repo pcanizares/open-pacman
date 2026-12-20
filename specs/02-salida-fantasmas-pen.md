@@ -1,6 +1,6 @@
 # SPEC 02 — Salida de fantasmas del corral
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01
 > **Fecha:** 2026-12-20
 > **Objetivo:** Hacer que los 4 fantasmas salgan del corral (pen) al iniciar/reiniciar y no queden atrapados dentro.
