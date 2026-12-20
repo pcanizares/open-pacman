@@ -259,6 +259,8 @@ function collides(a, b) {
 }
 
 function update(game) {
+  if (game.frightenedTimer > 0) game.frightenedTimer--;
+
   movePacman(game);
   game.ghosts.forEach((g) => moveGhost(game, g));
 
