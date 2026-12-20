@@ -1,6 +1,6 @@
 # SPEC 01 — Cuatro fantasmas con comportamientos diferenciados
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** —
 > **Fecha:** 2026-12-20
 > **Objetivo:** Agregar 4 fantasmas al juego, cada uno con una personalidad de movimiento distinta, incluyendo uno que persigue agresivamente a Pac-Man.

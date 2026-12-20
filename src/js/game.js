@@ -12,6 +12,7 @@ const OPPOSITE = { left: "right", right: "left", up: "down", down: "up" };
 
 const PACMAN_SPEED = 0.125; // 1/8 celda/frame -> alinea cada 8 frames
 const GHOST_SPEED = 0.1; // 1/10 celda/frame
+const GHOST_EXIT_TARGET = { x: 13, y: 11 }; // celda transitable sobre la puerta del pen
 
 // Crea una partida nueva. Copia MAZE (pristino) a game.grid para poder comer
 // dots sin destruir el original, y reiniciar.
