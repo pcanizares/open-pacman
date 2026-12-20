@@ -1,6 +1,6 @@
 # SPEC 05 — Modo frightened al comer power pellets
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 04
 > **Fecha:** 2026-12-20
 > **Objetivo:** Al comer un power pellet, Pac-Man entra en modo frightened temporal: los fantasmas se vuelven azules, huyen y pueden ser devorados por puntos hasta que el efecto termina.
