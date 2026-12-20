@@ -148,6 +148,7 @@ function drawHUD( ctx, game, W ) {
 
 // Orden alineado 1:1 con GHOST_STARTS: blinky, pinky, inky, clyde
 const GHOST_COLORS = [ '#ff0000', '#ffb8ff', '#00ffff', '#ffb852' ];
+const FRIGHTENED_COLOR = '#2121ff';
 
 function draw( ctx, game, frame ) {
   const grid = game.grid;
@@ -161,7 +162,10 @@ function draw( ctx, game, frame ) {
   drawDoor( ctx, grid );
   drawDots( ctx, grid );
   drawPacman( ctx, game.pacman, frame );
-  game.ghosts.forEach( ( g, i ) => drawGhost( ctx, g, GHOST_COLORS[ i ] || '#ff0000' ) );
+  game.ghosts.forEach( ( g, i ) => {
+    const color = game.frightenedTimer > 0 ? FRIGHTENED_COLOR : GHOST_COLORS[ i ] || '#ff0000';
+    drawGhost( ctx, g, color );
+  } );
   drawHUD( ctx, game, W );
 }
 

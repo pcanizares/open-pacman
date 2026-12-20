@@ -14,6 +14,8 @@ const PACMAN_SPEED = 1 / 12; // 1/12 celda/frame -> alinea cada 12 frames
 const GHOST_SPEED = 1 / 14; // 1/14 celda/frame -> alinea cada 14 frames
 const GHOST_EXIT_DELAY_FRAMES = 120; // ~2 s a 60 fps (bucle requestAnimationFrame)
 const GHOST_EXIT_TARGET = { x: 13, y: 11 }; // celda transitable sobre la puerta del pen
+const FRIGHTENED_DURATION_FRAMES = 600; // ~10 s a 60 fps
+const FRIGHTENED_GHOST_SCORE = 200;
 
 // Crea una partida nueva. Copia MAZE (pristino) a game.grid para poder comer
 // dots sin destruir el original, y reiniciar.
@@ -30,6 +32,7 @@ function createGame() {
     score: 0,
     lives: 3,
     dotsRemaining: dots,
+    frightenedTimer: 0,
     grid,
     pacman: {
       x: PACMAN_START.x,
@@ -110,6 +113,9 @@ function movePacman(game) {
       grid[p.y][p.x] = 0;
       game.score += tile === 4 ? 50 : 10;
       game.dotsRemaining--;
+      if (tile === 4) {
+        game.frightenedTimer = FRIGHTENED_DURATION_FRAMES;
+      }
     }
     // Si no puede seguir, se detiene en la celda.
     if (!canMove(grid, p.x, p.y, p.dir, "pacman")) return;
@@ -159,6 +165,12 @@ function decideGhost(game, g) {
   // Salida guiada: mientras salga, ignora su personalidad y va al objetivo.
   if (g.exiting) {
     g.dir = chooseDirToTarget(choices, gx, gy, GHOST_EXIT_TARGET.x, GHOST_EXIT_TARGET.y, false);
+    return;
+  }
+
+  // Frightened: huida aleatoria en intersecciones, evitando reversa cuando hay opciones.
+  if (game.frightenedTimer > 0) {
+    g.dir = choices[Math.floor(Math.random() * choices.length)];
     return;
   }
 
@@ -238,6 +250,7 @@ function resetPositions(game) {
   p.y = PACMAN_START.y;
   p.dir = "left";
   p.nextDir = null;
+  game.frightenedTimer = 0;
   game.ghosts.forEach((g, i) => {
     g.x = GHOST_STARTS[i].x;
     g.y = GHOST_STARTS[i].y;
@@ -252,19 +265,33 @@ function collides(a, b) {
 }
 
 function update(game) {
+  if (game.frightenedTimer > 0) game.frightenedTimer--;
+
   movePacman(game);
   game.ghosts.forEach((g) => moveGhost(game, g));
 
-  for (const g of game.ghosts) {
-    if (collides(game.pacman, g)) {
-      game.lives--;
-      if (game.lives <= 0) {
-        game.state = "lost";
-        return;
-      }
-      resetPositions(game);
-      break;
+  for (let i = 0; i < game.ghosts.length; i++) {
+    const g = game.ghosts[i];
+    if (!collides(game.pacman, g)) continue;
+
+    // Frightened: Pac-Man se come al fantasma y este vuelve al corral.
+    if (game.frightenedTimer > 0) {
+      game.score += FRIGHTENED_GHOST_SCORE;
+      g.x = GHOST_STARTS[i].x;
+      g.y = GHOST_STARTS[i].y;
+      g.dir = i % 2 === 0 ? "left" : "right";
+      g.exiting = false;
+      g.exitDelay = GHOST_EXIT_DELAY_FRAMES;
+      continue;
     }
+
+    game.lives--;
+    if (game.lives <= 0) {
+      game.state = "lost";
+      return;
+    }
+    resetPositions(game);
+    break;
   }
 
   if (game.dotsRemaining <= 0) game.state = "won";
