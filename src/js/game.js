@@ -197,6 +197,25 @@ function moveGhost(game, g) {
   const grid = game.grid;
   const width = grid[0].length;
 
+  // Espera en el corral: rebote horizontal, sin personalidad y sin cruzar la puerta.
+  if (g.exitDelay > 0) {
+    g.exitDelay--;
+    if (g.exitDelay > 0) {
+      if (aligned(g.x) && aligned(g.y)) {
+        g.x = Math.round(g.x);
+        g.y = Math.round(g.y);
+        // Como "ghost", el tile 3 (puerta) cuenta como pared.
+        if (!canMove(grid, g.x, g.y, g.dir, "ghost")) g.dir = OPPOSITE[g.dir];
+        // Si ambas direcciones estan bloqueadas, se queda en la celda.
+        if (!canMove(grid, g.x, g.y, g.dir, "ghost")) return;
+      }
+      g.x += DIRS[g.dir].x * g.speed;
+      return;
+    }
+    // Termino la espera: sale guiado desde donde esta, sin teletransporte.
+    g.exiting = true;
+  }
+
   if (aligned(g.x) && aligned(g.y)) {
     g.x = Math.round(g.x);
     g.y = Math.round(g.y);
@@ -221,8 +240,9 @@ function resetPositions(game) {
   game.ghosts.forEach((g, i) => {
     g.x = GHOST_STARTS[i].x;
     g.y = GHOST_STARTS[i].y;
-    g.dir = "up";
-    g.exiting = true;
+    g.dir = i % 2 === 0 ? "left" : "right";
+    g.exiting = false;
+    g.exitDelay = GHOST_EXIT_DELAY_FRAMES * (i + 1);
   });
 }
 
