@@ -1,6 +1,6 @@
 # SPEC 03 — Ajuste de velocidad y salida escalonada de fantasmas
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 02
 > **Fecha:** 2026-12-20
 > **Objetivo:** Reducir la velocidad de Pac-Man y de los fantasmas y hacer que los fantasmas salgan del corral uno por uno con una espera visible.
